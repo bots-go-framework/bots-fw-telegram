@@ -1,6 +1,6 @@
 module github.com/bots-go-framework/bots-fw-telegram
 
-go 1.26.0
+go 1.27.0
 
 toolchain go1.27.3
 
@@ -19,7 +19,7 @@ require (
 
 require (
 	github.com/alexsergivan/transliterator v1.0.1 // indirect
-	github.com/strongo/analytics v0.2.5 // indirect
+	github.com/strongo/analytics v0.2.12 // indirect
 	github.com/strongo/random v0.0.3 // indirect
 	github.com/strongo/slice v0.3.14 // indirect
 	github.com/strongo/strongoapp v0.31.72 // indirect

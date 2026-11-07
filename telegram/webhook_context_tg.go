@@ -22,7 +22,7 @@ type tgWebhookContext struct {
 	tgInput TgWebhookInput
 	//update         tgbotapi.Update // TODO: Consider removing?
 	//responseWriter http.ResponseWriter
-	responder botsfw.WebhookResponder
+	responder       botsfw.WebhookResponder
 	routerResponder botsfw.WebhookResponder
 	//whi          tgInput
 

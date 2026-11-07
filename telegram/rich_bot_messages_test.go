@@ -1,7 +1,7 @@
 package telegram
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"testing"
 
 	"github.com/bots-go-framework/bots-api-telegram/tgbotapi"
