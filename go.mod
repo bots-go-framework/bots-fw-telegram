@@ -1,13 +1,13 @@
 module github.com/bots-go-framework/bots-fw-telegram
 
-go 1.26.0
+go 1.27.0
 
 toolchain go1.27.4
 
 //replace github.com/bots-go-framework/bots-api-telegram => ../bots-api-telegram
 
 require (
-	github.com/bots-go-framework/bots-api-telegram v0.15.27
+	github.com/bots-go-framework/bots-api-telegram v0.15.28
 	github.com/bots-go-framework/bots-fw v0.77.9
 	github.com/bots-go-framework/bots-fw-store v0.14.2
 	github.com/bots-go-framework/bots-fw-telegram-models v0.3.99
