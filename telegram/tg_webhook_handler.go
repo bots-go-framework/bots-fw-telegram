@@ -3,7 +3,8 @@ package telegram
 import (
 	"context"
 	"crypto/subtle"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"github.com/bots-go-framework/bots-api-telegram/tgbotapi"
 	"github.com/bots-go-framework/bots-fw/botinput"
@@ -41,9 +42,9 @@ type tgWebhookHandler struct {
 	pathPrefix string
 	// adminPathPrefix, when non-empty, is the prefix the admin-only endpoints
 	// (set-webhook, test) mount under instead of pathPrefix — see WithAdminPathPrefix.
-	adminPathPrefix    string
-	chatInstances      ChatInstanceStore
-	responderTransform WebhookResponderTransform
+	adminPathPrefix          string
+	chatInstances            ChatInstanceStore
+	responderTransform       WebhookResponderTransform
 	routerResponderTransform WebhookResponderTransform
 }
 
@@ -417,7 +418,7 @@ func (h tgWebhookHandler) GetBotContextAndInputs(ctx context.Context, r *http.Re
 
 func (h tgWebhookHandler) unmarshalUpdate(_ context.Context, content []byte) (update *tgbotapi.Update, err error) {
 	update = new(tgbotapi.Update)
-	if err = json.Unmarshal(content, update); err != nil {
+	if err = json.Unmarshal(content, update, jsonv1.DefaultOptionsV1()); err != nil {
 		return
 	}
 	return

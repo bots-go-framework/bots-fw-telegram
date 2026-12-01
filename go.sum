@@ -22,6 +22,8 @@ github.com/bots-go-framework/bots-api-telegram v0.15.26 h1:NKEAIzC/IS4omjSJ+h5qE
 github.com/bots-go-framework/bots-api-telegram v0.15.26/go.mod h1:6ImFS1Miej0tEIeSGXOVMyMWmjr0SFTvyytkfU5UrLE=
 github.com/bots-go-framework/bots-api-telegram v0.15.27 h1:jgCfAbaNTEmvzplKl+YdTRtOyQDZaNwzmxnNeZtubX0=
 github.com/bots-go-framework/bots-api-telegram v0.15.27/go.mod h1:/TViNcrUb1mX7qiJW8ncRxEc9TUgvwCPjeRAhemvQLU=
+github.com/bots-go-framework/bots-api-telegram v0.15.28 h1:c06x4dkeqLiH6gb6jtxFaYbUUwxo7xRRZjZ5kaV63ic=
+github.com/bots-go-framework/bots-api-telegram v0.15.28/go.mod h1:ip9d3CmuNrxXD0PBHDKPovXXyxyu9FbmSAlAR1ExSuU=
 github.com/bots-go-framework/bots-fw v0.77.5 h1:b5oMsjoH3oCzmK7Ujt9bisqsfQQqwP+1O0S3yO+VltI=
 github.com/bots-go-framework/bots-fw v0.77.5/go.mod h1:k3tr5tjPP5XKIa8wjDNJrxgyjaOANDlp85O1tSvTd88=
 github.com/bots-go-framework/bots-fw v0.77.8 h1:48apRreosjFZGCWEZtSSpyfk4keowvrd1lizYA6eW1o=
