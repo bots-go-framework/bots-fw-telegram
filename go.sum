@@ -2,8 +2,8 @@ github.com/alexsergivan/transliterator v1.0.1 h1:vON2ilWCHjq+S5Y4obhLGhHK4Y1VIhs
 github.com/alexsergivan/transliterator v1.0.1/go.mod h1:0IrumukulURJ4PD0z6UcdJKP2job1DYDhnHAP5y+5pE=
 github.com/bots-go-framework/bots-api-telegram v0.15.29 h1:WHC4Ze/FvkPOD/H7lZc/83Z/Il1y5YAVglIaRGn8o8U=
 github.com/bots-go-framework/bots-api-telegram v0.15.29/go.mod h1:oFjGxd4Ed86o2QxIfLdATfo3mQ7ey18ECwtMzMGyoII=
-github.com/bots-go-framework/bots-fw v0.77.9 h1:CpgLwGYwescjjZlLzE/8n1KhT5ZbVhuVCrCzLokgji8=
-github.com/bots-go-framework/bots-fw v0.77.9/go.mod h1:Ng+4rLNYxCgFPPQ/SDwniCLqKG+psja8OC7OruolWo4=
+github.com/bots-go-framework/bots-fw v0.77.10 h1:+t4NIz688zMHh5fI1rLIsi4O8hawik/DzLvCdGOClOs=
+github.com/bots-go-framework/bots-fw v0.77.10/go.mod h1:E+9cfGWfvPqXCsSpmTYzSboMWWkp4kNC/bwAXx4X+uc=
 github.com/bots-go-framework/bots-fw-store v0.14.2 h1:j/tiJ15/ZaKg5vjcvU4nNotzWMzZPiPdiw33ESTzS+c=
 github.com/bots-go-framework/bots-fw-store v0.14.2/go.mod h1:UcXrzir1gspGM7NAOThs0lP/QHPX/pWe81HK5wy7Ndo=
 github.com/bots-go-framework/bots-fw-telegram-models v0.3.100 h1:F9nGmW7gAMcCH8K8VackMfWWUekiDmnHJocgyB5mtWE=
@@ -16,8 +16,8 @@ github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+
 github.com/stretchr/testify v1.5.1/go.mod h1:5W2xD1RspED5o8YsWQXVCued0rvSQ+mT+I5cxcmMvtA=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/strongo/analytics v0.2.5 h1:wNobPTa5C9hQUembtVYEXHIGGBWO29H0iUhTicR9CEo=
-github.com/strongo/analytics v0.2.5/go.mod h1:UcOgf57sMznb4zRxLA827+lC+HX6WWBU30YIQmbNwu0=
+github.com/strongo/analytics v0.2.13 h1:PX6hryuEebeiDjbJcTVUZkgKilaRCjcK7e2qYfkICoE=
+github.com/strongo/analytics v0.2.13/go.mod h1:W4aWOQ2crlGOLsRncKxpoflfbNqkoXA8BR1XHdSI7/8=
 github.com/strongo/i18n v0.8.27 h1:dyw969ZXJicwLpEu+gmQn8wo6DNtUztam7Yze3BlPdY=
 github.com/strongo/i18n v0.8.27/go.mod h1:Vu4TUIEKXZi1TPI6TMheiILDvc8dmo6Yi9qfY3UeDo4=
 github.com/strongo/logus v0.4.9 h1:r2e5P96M3oqBCm1MyDrVSrixQaFaSIYnNJi6StFT/Ag=
