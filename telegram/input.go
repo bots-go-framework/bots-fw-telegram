@@ -26,7 +26,7 @@ func (whi tgInput) BotChatID() (string, error) {
 
 func (whi tgInput) InputType() botinput.Type {
 
-	getMessageType := func(m *tgbotapi.Message, defaultType botinput.Type) botinput.Type {
+	getMessageType := func(m *tgbotapi.Message) botinput.Type {
 		switch {
 		case m.Location != nil:
 			return botinput.TypeLocation
@@ -48,11 +48,11 @@ func (whi tgInput) InputType() botinput.Type {
 		return botinput.TypeCallbackQuery
 
 	case whi.update.Message != nil:
-		return getMessageType(whi.update.Message, botinput.TypeText)
+		return getMessageType(whi.update.Message)
 
 	case whi.update.EditedMessage != nil:
 		// This should be after any whi.update.Message.* checks
-		return getMessageType(whi.update.EditedMessage, botinput.TypeEditText)
+		return getMessageType(whi.update.EditedMessage)
 
 	case whi.update.ChosenInlineResult != nil:
 		return botinput.TypeChosenInlineResult
@@ -97,6 +97,15 @@ var _ botinput.InputMessage = (*tgWebhookChosenInlineResult)(nil)
 var _ botinput.InputMessage = (*callbackQueryInput)(nil)
 var _ botinput.InputMessage = (*tgWebhookNewChatMembersMessage)(nil)
 
+// chatMessage returns the new or edited message carried by the update, or nil if
+// the update is of another kind.
+func (whi tgInput) chatMessage() *tgbotapi.Message {
+	if whi.update.Message != nil {
+		return whi.update.Message
+	}
+	return whi.update.EditedMessage
+}
+
 func (whi tgInput) GetID() interface{} {
 	return whi.update.UpdateID
 }
@@ -121,8 +130,6 @@ func message2input(input tgInput, tgMessageType MessageType, tgMessage *tgbotapi
 		return newTgWebhookStickerMessage(input, tgMessageType, tgMessage)
 	case tgMessage.UsersShared != nil:
 		return newTgWebhookUsersSharedMessage(input, tgMessageType, tgMessage)
-	case tgMessage.Location != nil:
-		return newLocationMessage(input, tgMessage)
 	default:
 		return nil
 	}
@@ -146,29 +153,20 @@ func NewTelegramWebhookInput(update *tgbotapi.Update, logRequest func()) (botinp
 	case botinput.TypeRefundedPayment:
 		return newTgWebhookRefundedPayment(input), nil
 	case botinput.TypeLocation:
-		return newLocationMessage(input, update.Message), nil
+		return newLocationMessage(input, input.chatMessage()), nil
 	case botinput.TypeText:
-		switch {
-		case update.Message != nil:
+		if update.Message != nil {
 			return message2input(input, MessageTypeRegular, update.Message), nil
-
-		case update.EditedMessage != nil:
-			return message2input(input, MessageTypeEdited, update.EditedMessage), nil
-
 		}
+		return message2input(input, MessageTypeEdited, update.EditedMessage), nil
 	case botinput.TypeNotImplemented:
-		switch {
-
-		case update.ChannelPost != nil:
+		if update.ChannelPost != nil {
 			return nil, fmt.Errorf("telegram ChannelPost is not supported: %w", botsfw.ErrNotImplemented)
-
-		case update.EditedChannelPost != nil:
-			return nil, fmt.Errorf("telegram EditedChannelPost is not supported: %w", botsfw.ErrNotImplemented)
 		}
+		return nil, fmt.Errorf("telegram EditedChannelPost is not supported: %w", botsfw.ErrNotImplemented)
 	default:
 		return nil, fmt.Errorf("%w: %v", botsfw.ErrNotImplemented, inputType)
 	}
-	return nil, botsfw.ErrNotImplemented
 }
 
 func (whi tgInput) GetSender() botinput.User {
@@ -205,11 +203,8 @@ func (whi tgInput) GetRecipient() botinput.Recipient {
 }
 
 func (whi tgInput) GetTime() time.Time {
-	if whi.update.Message != nil {
-		return whi.update.Message.Time()
-	}
-	if whi.update.EditedMessage != nil {
-		return whi.update.EditedMessage.Time()
+	if message := whi.chatMessage(); message != nil {
+		return message.Time()
 	}
 	return time.Time{}
 }
@@ -217,7 +212,9 @@ func (whi tgInput) GetTime() time.Time {
 func (whi tgInput) MessageIntID() int {
 	switch {
 	case whi.update.CallbackQuery != nil:
-		return whi.update.CallbackQuery.Message.MessageID
+		if message := whi.update.CallbackQuery.Message; message != nil { // nil for inline messages
+			return message.MessageID
+		}
 	case whi.update.Message != nil:
 		return whi.update.Message.MessageID
 	case whi.update.EditedMessage != nil:
@@ -239,29 +236,19 @@ func (whi tgInput) MessageStringID() string {
 }
 
 func (whi tgInput) TelegramChatID() int64 {
-	if whi.update.Message != nil {
-		return whi.update.Message.Chat.ID
-	}
-	if whi.update.EditedMessage != nil {
-		return whi.update.EditedMessage.Chat.ID
+	if message := whi.chatMessage(); message != nil {
+		return message.Chat.ID
 	}
 	panic("Can't get Telegram chat ID from `update.Message` or `update.EditedMessage`.")
 }
 
 func (whi tgInput) Chat() botinput.Chat {
-	update := whi.update
-	if update.Message != nil {
-		return TgChat{
-			chat: update.Message.Chat,
-		}
-	} else if update.EditedMessage != nil {
-		return TgChat{
-			chat: update.EditedMessage.Chat,
-		}
-	} else if callbackQuery := update.CallbackQuery; callbackQuery != nil && callbackQuery.Message != nil {
-		return TgChat{
-			chat: callbackQuery.Message.Chat,
-		}
+	message := whi.chatMessage()
+	if callbackQuery := whi.update.CallbackQuery; message == nil && callbackQuery != nil {
+		message = callbackQuery.Message
 	}
-	return nil
+	if message == nil {
+		return nil
+	}
+	return TgChat{chat: message.Chat}
 }

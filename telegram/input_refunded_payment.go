@@ -15,33 +15,29 @@ type tgWebhookRefundedPayment struct {
 }
 
 func (t tgWebhookRefundedPayment) GetCurrency() string {
-	return t.update.Message.RefundedPayment.Currency
+	return t.message.RefundedPayment.Currency
 }
 
 func (t tgWebhookRefundedPayment) GetTotalAmount() int {
-	return t.update.Message.RefundedPayment.TotalAmount
+	return t.message.RefundedPayment.TotalAmount
 }
 
 func (t tgWebhookRefundedPayment) GetInvoicePayload() string {
-	return t.update.Message.RefundedPayment.InvoicePayload
+	return t.message.RefundedPayment.InvoicePayload
 }
 
 func (t tgWebhookRefundedPayment) GetMessengerChargeID() string {
-	return t.update.Message.RefundedPayment.TelegramPaymentChargeID
+	return t.message.RefundedPayment.TelegramPaymentChargeID
 }
 
 func (t tgWebhookRefundedPayment) GetPaymentProviderChargeID() string {
-	return t.update.Message.RefundedPayment.ProviderPaymentChargeID
+	return t.message.RefundedPayment.ProviderPaymentChargeID
 }
 
 func newTgWebhookRefundedPayment(input tgInput) tgWebhookRefundedPayment {
-	if input.update.Message.RefundedPayment == nil {
-		panic("update.Message.RefundedPayment == nil")
+	message := newTelegramWebhookMessage(input, input.chatMessage())
+	if message.message.RefundedPayment == nil {
+		panic("message.RefundedPayment == nil")
 	}
-	return tgWebhookRefundedPayment{
-		tgInputMessage: tgInputMessage{
-			tgInput: input,
-			message: input.update.Message,
-		},
-	}
+	return tgWebhookRefundedPayment{tgInputMessage: message}
 }

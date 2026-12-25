@@ -9,6 +9,15 @@ var _ botinput.OrderInfo = (*tgOrderInfo)(nil)
 
 type tgOrderInfo tgbotapi.OrderInfo
 
+// newOrderInfo returns an untyped nil when Telegram sent no order info, so
+// callers can compare the returned interface with nil.
+func newOrderInfo(orderInfo *tgbotapi.OrderInfo) botinput.OrderInfo {
+	if orderInfo == nil {
+		return nil
+	}
+	return (*tgOrderInfo)(orderInfo)
+}
+
 func (t *tgOrderInfo) GetUserName() string {
 	return t.Name
 }
@@ -22,6 +31,9 @@ func (t *tgOrderInfo) GetEmailAddress() string {
 }
 
 func (t *tgOrderInfo) GetShippingAddress() botinput.ShippingAddress {
+	if t.ShippingAddress == nil {
+		return nil
+	}
 	return (*tgShippingAddress)(t.ShippingAddress)
 }
 

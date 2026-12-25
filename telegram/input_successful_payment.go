@@ -16,57 +16,49 @@ type tgWebhookSuccessfulPayment struct {
 }
 
 func (t tgWebhookSuccessfulPayment) GetSubscriptionExpirationDate() time.Time {
-	return time.Unix(t.update.Message.SuccessfulPayment.SubscriptionExpirationDate, 0)
+	return time.Unix(t.message.SuccessfulPayment.SubscriptionExpirationDate, 0)
 }
 
 func (t tgWebhookSuccessfulPayment) GetIsRecurring() bool {
-	return t.update.Message.SuccessfulPayment.IsRecurring
+	return t.message.SuccessfulPayment.IsRecurring
 }
 
 func (t tgWebhookSuccessfulPayment) GetIsFirstRecurring() bool {
-	return t.update.Message.SuccessfulPayment.IsFirstRecurring
+	return t.message.SuccessfulPayment.IsFirstRecurring
 }
 
 func (t tgWebhookSuccessfulPayment) GetShippingOptionID() string {
-	return t.update.Message.SuccessfulPayment.ShippingOptionID
+	return t.message.SuccessfulPayment.ShippingOptionID
 }
 
 func (t tgWebhookSuccessfulPayment) GetOrderInfo() botinput.OrderInfo {
-	if t.update.Message.SuccessfulPayment.OrderInfo == nil {
-		return nil
-	}
-	oi := tgOrderInfo(*t.update.Message.SuccessfulPayment.OrderInfo)
-	return &oi
+	return newOrderInfo(t.message.SuccessfulPayment.OrderInfo)
 }
 
 func (t tgWebhookSuccessfulPayment) GetCurrency() string {
-	return t.update.Message.SuccessfulPayment.Currency
+	return t.message.SuccessfulPayment.Currency
 }
 
 func (t tgWebhookSuccessfulPayment) GetTotalAmount() int {
-	return t.update.Message.SuccessfulPayment.TotalAmount
+	return t.message.SuccessfulPayment.TotalAmount
 }
 
 func (t tgWebhookSuccessfulPayment) GetInvoicePayload() string {
-	return t.update.Message.SuccessfulPayment.InvoicePayload
+	return t.message.SuccessfulPayment.InvoicePayload
 }
 
 func (t tgWebhookSuccessfulPayment) GetMessengerChargeID() string {
-	return t.update.Message.SuccessfulPayment.TelegramPaymentChargeID
+	return t.message.SuccessfulPayment.TelegramPaymentChargeID
 }
 
 func (t tgWebhookSuccessfulPayment) GetPaymentProviderChargeID() string {
-	return t.update.Message.SuccessfulPayment.ProviderPaymentChargeID
+	return t.message.SuccessfulPayment.ProviderPaymentChargeID
 }
 
 func newTgWebhookSuccessfulPayment(input tgInput) tgWebhookSuccessfulPayment {
-	if input.update.Message.SuccessfulPayment == nil {
-		panic("update.Message.SuccessfulPayment == nil")
+	message := newTelegramWebhookMessage(input, input.chatMessage())
+	if message.message.SuccessfulPayment == nil {
+		panic("message.SuccessfulPayment == nil")
 	}
-	return tgWebhookSuccessfulPayment{
-		tgInputMessage: tgInputMessage{
-			tgInput: input,
-			message: input.update.Message,
-		},
-	}
+	return tgWebhookSuccessfulPayment{tgInputMessage: message}
 }
