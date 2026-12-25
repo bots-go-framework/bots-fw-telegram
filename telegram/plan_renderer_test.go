@@ -293,3 +293,43 @@ func requireInlineKeyboard(t *testing.T, kb botkb.Keyboard) *botkb.MessageKeyboa
 	}
 	return mk
 }
+
+func TestRenderUnevenGridKeepsAllChoices(t *testing.T) {
+	msgs, err := NewRenderer().Render(botplan.MessagePlan{
+		Text: botplan.RichText("Coming?"),
+		Prompt: &botplan.ActionPrompt{LayoutRows: 2, Choices: []botplan.Choice{
+			{Label: "Yes", Token: "y"}, {Label: "Maybe", Token: "m"}, {Label: "No", Token: "n"},
+		}},
+	}, tgTarget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buttons := msgs[0].Keyboard.(*botkb.MessageKeyboard).Buttons
+	if len(buttons) != 2 || len(buttons[0]) != 2 || len(buttons[1]) != 1 || buttons[1][0].GetText() != "No" {
+		t.Errorf("rows = %v, want [Yes Maybe] [No]", buttons)
+	}
+}
+
+func TestRenderMediaOnlyYieldsPhotoOnly(t *testing.T) {
+	msgs, err := NewRenderer().Render(botplan.MessagePlan{Media: &botplan.MediaRef{MediaID: "f"}}, tgTarget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(msgs) != 1 || msgs[0].BotMessage == nil {
+		t.Errorf("messages = %+v, want a single photo", msgs)
+	}
+}
+
+func TestRenderRejectsInvalidPlan(t *testing.T) {
+	plan := botplan.MessagePlan{}
+	if msgs, err := NewRenderer().Render(plan, tgTarget); err == nil || msgs != nil {
+		t.Errorf("Render() = %v, %v; want the plan's validation error", msgs, err)
+	}
+}
+
+func TestRichToHTML_LinkWithoutTextShowsURL(t *testing.T) {
+	got := richToHTML(botplan.Rich{Lines: []botplan.Line{{Spans: []botplan.Span{{Kind: botplan.SpanLink, URL: "https://x.io/?a=1&b=2"}}}}})
+	if want := `<a href="https://x.io/?a=1&amp;b=2">https://x.io/?a=1&amp;b=2</a>`; got != want {
+		t.Errorf("richToHTML() = %s, want %s", got, want)
+	}
+}

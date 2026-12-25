@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/bots-go-framework/bots-api-telegram/tgbotapi"
-	"github.com/bots-go-framework/bots-fw-store/botsfwstore/botsfwstoretest"
 	"github.com/bots-go-framework/bots-fw/botmsg"
 	"github.com/bots-go-framework/bots-fw/botsfw"
 	"github.com/bots-go-framework/bots-fw/mocks/mock_botsfw"
@@ -228,33 +227,7 @@ func newRedactionTestResponder(
 			Text:      "PRIVATE-INBOUND",
 		},
 	}
-	input, err := NewTelegramWebhookInput(update, nil)
-	if err != nil {
-		t.Fatalf("NewTelegramWebhookInput() error = %v", err)
-	}
-	request := httptest.NewRequest(http.MethodPost, "/tg/hook?id=public-bot", nil).WithContext(ctx)
-	host := redactionTestBotHost{client: client}
-	appContext := redactionTestAppContext{}
-	settings := &botsfw.BotSettings{
-		Code:  "public-bot",
-		Token: "123456:PRIVATE-BOT-TOKEN",
-		Store: &botsfwstoretest.FakeStateStore{},
-	}
-	webhookContext, err := newTelegramWebhookContext(
-		botsfw.NewCreateWebhookContextArgs(
-			request,
-			appContext,
-			botsfw.BotContext{AppContext: appContext, BotHost: host, BotSettings: settings},
-			input,
-			settings.Store,
-		),
-		input.(TgWebhookInput),
-		tgBotRecordsFieldsSetter{},
-		testChatInstanceStore{},
-	)
-	if err != nil {
-		t.Fatalf("newTelegramWebhookContext() error = %v", err)
-	}
+	webhookContext := newTestWebhookContext(t, ctx, client, update, testChatInstanceStore{})
 	recorder := httptest.NewRecorder()
 	return newTgWebhookResponder(recorder, webhookContext), recorder
 }
