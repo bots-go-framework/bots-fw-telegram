@@ -345,5 +345,5 @@ func TestNewTelegramBot(t *testing.T) {
 	equal(t, "Token", settings.Token, "token")
 	equal(t, "PaymentTestToken", settings.PaymentTestToken, "payTest")
 	equal(t, "PaymentToken", settings.PaymentToken, "pay")
-	equal(t, "GAToken", settings.GAToken, "ga")
+	equal(t, "GAToken", settings.GAToken, "ga") //nolint:staticcheck // deprecated, but still a parameter
 }
