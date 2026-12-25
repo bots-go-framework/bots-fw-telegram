@@ -14,8 +14,8 @@ func (*tgWebhookLeftChatMembersMessage) InputType() botinput.Type {
 
 var _ botinput.LeftChatMembersMessage = (*tgWebhookLeftChatMembersMessage)(nil)
 
-func newTgWebhookLeftChatMembersMessage(input tgInput) tgWebhookNewChatMembersMessage {
-	return tgWebhookNewChatMembersMessage{tgInputMessage: newTelegramWebhookMessage(input, input.update.Message)}
+func newTgWebhookLeftChatMembersMessage(input tgInput) *tgWebhookLeftChatMembersMessage {
+	return &tgWebhookLeftChatMembersMessage{tgInputMessage: newTelegramWebhookMessage(input, input.chatMessage())}
 }
 
 func (m *tgWebhookLeftChatMembersMessage) LeftChatMembers() []botinput.Actor {

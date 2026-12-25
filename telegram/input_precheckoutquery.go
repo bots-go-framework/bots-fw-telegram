@@ -31,7 +31,7 @@ func (q tgWebhookPreCheckoutQuery) GetInvoicePayload() string {
 }
 
 func (q tgWebhookPreCheckoutQuery) GetFrom() botinput.Sender {
-	return tgWebhookUser{tgUser: q.update.ChosenInlineResult.From}
+	return tgWebhookUser{tgUser: q.update.PreCheckoutQuery.From}
 }
 
 func (q tgWebhookPreCheckoutQuery) GetShippingOptionID() string {
@@ -39,7 +39,7 @@ func (q tgWebhookPreCheckoutQuery) GetShippingOptionID() string {
 }
 
 func (q tgWebhookPreCheckoutQuery) GetOrderInfo() botinput.OrderInfo {
-	return (*tgOrderInfo)(q.update.PreCheckoutQuery.OrderInfo)
+	return newOrderInfo(q.update.PreCheckoutQuery.OrderInfo)
 }
 
 func newTgWebhookPreCheckoutQuery(input tgInput) tgWebhookPreCheckoutQuery {

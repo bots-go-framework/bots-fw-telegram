@@ -49,8 +49,13 @@ func (whi callbackQueryInput) Sequence() int {
 	return whi.update.UpdateID
 }
 
-// GetMessage returns message
+// GetMessage returns the message the pressed button belongs to, or nil when the
+// button is attached to a message sent via inline mode: Telegram then provides
+// only an inline message ID.
 func (whi callbackQueryInput) GetMessage() botinput.Message {
+	if whi.update.CallbackQuery.Message == nil {
+		return nil
+	}
 	return newTelegramWebhookMessage(whi.tgInput, whi.update.CallbackQuery.Message)
 }
 

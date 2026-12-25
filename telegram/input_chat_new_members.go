@@ -15,7 +15,7 @@ type tgWebhookNewChatMembersMessage struct {
 }
 
 func newTgWebhookNewChatMembersMessage(input tgInput) tgWebhookNewChatMembersMessage {
-	return tgWebhookNewChatMembersMessage{tgInputMessage: newTelegramWebhookMessage(input, input.update.Message)}
+	return tgWebhookNewChatMembersMessage{tgInputMessage: newTelegramWebhookMessage(input, input.chatMessage())}
 }
 
 func (m tgWebhookNewChatMembersMessage) NewChatMembers() []botinput.Actor {

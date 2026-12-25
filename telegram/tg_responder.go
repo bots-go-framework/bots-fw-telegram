@@ -53,6 +53,30 @@ func telegramTargetChatID(m botmsg.MessageFromBot, update *tgbotapi.Update) (int
 	return 0, errors.New("can not determine Telegram target chat ID")
 }
 
+// setTelegramTargetChat makes sure an outgoing request has a target chat:
+// a chat explicitly set on the request wins, otherwise it is resolved from
+// MessageFromBot.ToChat or the chat of the current update.
+func setTelegramTargetChat(target *tgbotapi.BaseChat, m botmsg.MessageFromBot, update *tgbotapi.Update) (err error) {
+	if target.ChatID != 0 || target.ChannelUsername != "" {
+		return nil
+	}
+	target.ChatID, err = telegramTargetChatID(m, update)
+	return err
+}
+
+// telegramTargetChatUID does the same as setTelegramTargetChat for requests that
+// identify a chat with a string.
+func telegramTargetChatUID(chatUID string, m botmsg.MessageFromBot, update *tgbotapi.Update) (string, error) {
+	if chatUID != "" {
+		return chatUID, nil
+	}
+	chatID, err := telegramTargetChatID(m, update)
+	if err != nil {
+		return "", err
+	}
+	return strconv.FormatInt(chatID, 10), nil
+}
+
 func (r tgWebhookResponder) DeleteMessage(ctx context.Context, messageID string) (err error) {
 	var msgID int
 	if msgID, err = strconv.Atoi(messageID); err != nil {
@@ -61,38 +85,14 @@ func (r tgWebhookResponder) DeleteMessage(ctx context.Context, messageID string)
 	}
 	chatID := r.whc.chatID
 	if chatID == "" {
-		input := r.whc.Input()
-		var chat botinput.Chat
-		if inputWithChat, ok := input.(interface{ Chat() botinput.Chat }); ok {
-			chat = inputWithChat.Chat()
-		}
-		if chat != nil {
-			chatID = chat.GetID()
-		} else {
-			var message *tgbotapi.Message
-			switch tgInput := input.(type) {
-			case tgWebhookTextMessage:
-				chat = tgInput.Chat()
-				message = tgInput.update.Message
-			case callbackQueryInput:
-				chat = tgInput.Chat()
-				message = tgInput.update.Message
-			}
-			if message != nil && message.Chat != nil && message.Chat.ID != 0 {
-				chatID = strconv.FormatInt(message.Chat.ID, 10)
-			}
-		}
-		if chatID == "" && chat != nil {
+		if chat := r.whc.Input().Chat(); chat != nil {
 			chatID = chat.GetID()
 		}
 	}
 	if chatID == "" {
 		return errors.New("can not determine chatID from current WebhookContext")
 	}
-	botContext := r.whc.BotContext()
-	httpClient := botContext.BotHost.GetHTTPClient(ctx)
-	botAPI := tgbotapi.NewBotAPIWithClient(botContext.BotSettings.Token, httpClient)
-	_, err = botAPI.DeleteMessage(chatID, msgID)
+	_, err = GetTelegramBotAPIClient(ctx, r.whc.BotContext()).DeleteMessage(chatID, msgID)
 	return
 }
 
@@ -157,14 +157,14 @@ func (r tgWebhookResponder) SendMessage(ctx context.Context, m botmsg.MessageFro
 				sendable = callbackAnswer
 			case botmsg.TypeLeaveChat:
 				leaveChat := tgbotapi.LeaveChatConfig(m.BotMessage.(LeaveChat))
-				if leaveChat.ChatID == "" {
-					leaveChat.ChatID = strconv.FormatInt(tgUpdate.Chat().ID, 10)
+				if leaveChat.ChatID, err = telegramTargetChatUID(leaveChat.ChatID, m, tgUpdate); err != nil {
+					return
 				}
 				sendable = leaveChat
 			case botmsg.TypeExportChatInviteLink:
 				exportChatInviteLink := tgbotapi.ExportChatInviteLink(m.BotMessage.(ExportChatInviteLink))
-				if exportChatInviteLink.ChatID == "" {
-					exportChatInviteLink.ChatID = strconv.FormatInt(tgUpdate.Chat().ID, 10)
+				if exportChatInviteLink.ChatID, err = telegramTargetChatUID(exportChatInviteLink.ChatID, m, tgUpdate); err != nil {
+					return
 				}
 				sendable = exportChatInviteLink
 			case botmsg.TypeUndefined:
@@ -172,8 +172,8 @@ func (r tgWebhookResponder) SendMessage(ctx context.Context, m botmsg.MessageFro
 				return
 			case botmsg.TypeSendInvoice:
 				invoiceConfig := tgbotapi.InvoiceConfig(m.BotMessage.(Invoice))
-				if invoiceConfig.ChatID == 0 {
-					invoiceConfig.ChatID = tgUpdate.Chat().ID
+				if err = setTelegramTargetChat(&invoiceConfig.BaseChat, m, tgUpdate); err != nil {
+					return
 				}
 				sendable = &invoiceConfig
 			case botmsg.TypeSetDescription:
@@ -190,21 +190,23 @@ func (r tgWebhookResponder) SendMessage(ctx context.Context, m botmsg.MessageFro
 				sendable = (tgbotapi.AnswerPreCheckoutQueryConfig)(answerPreCheckoutQuery)
 			case botmsg.TypeSendPhoto:
 				photoConfig := m.BotMessage.(SendPhoto)
-				if photoConfig.ChatID == 0 {
-					photoConfig.ChatID = tgUpdate.Chat().ID
+				if err = setTelegramTargetChat(&photoConfig.BaseChat, m, tgUpdate); err != nil {
+					return
 				}
 				if photoConfig.Caption != "" {
 					photoConfig.ParseMode = telegramParseMode(m.Format)
 				}
 				sendable = (tgbotapi.PhotoConfig)(photoConfig)
 			case botmsg.TypeChatAction:
-				sendable = chatActionSendable(m.BotMessage.(botmsg.ChatAction), tgUpdate.Chat().ID)
+				chatAction := chatActionSendable(m.BotMessage.(botmsg.ChatAction), 0)
+				if err = setTelegramTargetChat(&chatAction.BaseChat, m, tgUpdate); err != nil {
+					return
+				}
+				sendable = chatAction
 			case botmsg.TypeSendRichMessage:
 				richMessage := tgbotapi.RichMessageConfig(m.BotMessage.(SendRichMessage))
-				if richMessage.ChatID == 0 {
-					if richMessage.ChatID, err = telegramTargetChatID(m, tgUpdate); err != nil {
-						return
-					}
+				if err = setTelegramTargetChat(&richMessage.BaseChat, m, tgUpdate); err != nil {
+					return
 				}
 				if m.Keyboard != nil {
 					richMessage.ReplyMarkup = getTelegramKeyboard(m.Keyboard)
@@ -264,7 +266,7 @@ func (r tgWebhookResponder) SendMessage(ctx context.Context, m botmsg.MessageFro
 		}
 		if m.EditMessageUID != nil {
 			switch messageUID := m.EditMessageUID.(type) { // TODO: How do we remove duplicates for value & pointer cases?
-			case callbackCurrent:
+			case callbackCurrent, *callbackCurrent:
 				// do nothing
 			case InlineMessageUID, *InlineMessageUID:
 				inlineMessageID = messageUID.UID()
@@ -343,9 +345,15 @@ func (r tgWebhookResponder) SendMessage(ctx context.Context, m botmsg.MessageFro
 			// return
 		}
 	} else if m.Text != "" {
-		messageConfig := r.whc.NewTgMessage(m.Text)
-		if m.ToChat != nil {
-			messageConfig.ChatID = int64(m.ToChat.(botmsg.ChatIntID))
+		var messageConfig *tgbotapi.MessageConfig
+		if m.ToChat == nil {
+			messageConfig = r.whc.NewTgMessage(m.Text)
+		} else {
+			var chatID int64
+			if chatID, err = telegramTargetChatID(m, tgUpdate); err != nil {
+				return
+			}
+			messageConfig = tgbotapi.NewMessage(chatID, m.Text)
 		}
 		configureTelegramTextMessage(messageConfig, m)
 		if m.Keyboard != nil {
@@ -379,31 +387,22 @@ func (r tgWebhookResponder) SendMessage(ctx context.Context, m botmsg.MessageFro
 		len(m.Text),
 	)
 
-	switch channel {
-	case botsfw.BotAPISendMessageOverResponse:
+	if channel == botsfw.BotAPISendMessageOverResponse {
 		if _, err = tgbotapi.ReplyToResponse(sendable, r.w); err != nil {
 			logus.Errorf(ctx, "Failed to send message to Telegram via HTTP response: error_type=%T", err)
 		}
 		return resp, err
-	case botsfw.BotAPISendMessageOverHTTPS:
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, 10*time.Second)
-		defer cancel()
-
-		var message tgbotapi.Message
-		message, err = r.sendOverHttps(ctx, sendable)
-		return botsfw.OnMessageSentResponse{Message: &message}, err
-	default:
-		panic(fmt.Sprintf("Unknown channel: %v", channel))
 	}
+
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+
+	message, err := r.sendOverHttps(ctx, sendable)
+	return botsfw.OnMessageSentResponse{Message: &message}, err
 }
 
 func (r tgWebhookResponder) sendOverHttps(ctx context.Context, chattable tgbotapi.Sendable) (message tgbotapi.Message, err error) {
-	botContext := r.whc.BotContext()
-	botAPI := tgbotapi.NewBotAPIWithClient(
-		botContext.BotSettings.Token,
-		botContext.BotHost.GetHTTPClient(ctx),
-	)
+	botAPI := GetTelegramBotAPIClient(ctx, r.whc.BotContext())
 
 	// Streaming rich-message drafts return True rather than Message.
 	// Use the generic response decoder so HTTPS handlers don't try to decode
@@ -529,15 +528,9 @@ func getInlineKeyboard(kb *botkb.MessageKeyboard) *tgbotapi.InlineKeyboardMarkup
 			case *botkb.SwitchInlineQueryChosenChatButton:
 				tgButtons[i][j] = chosenChatInlineButton(*btn)
 			case botkb.CopyTextButton:
-				tgButtons[i][j] = tgbotapi.InlineKeyboardButton{
-					Text:     btn.Text,
-					CopyText: &tgbotapi.CopyTextButton{Text: btn.CopyText},
-				}
+				tgButtons[i][j] = copyTextInlineButton(btn)
 			case *botkb.CopyTextButton:
-				tgButtons[i][j] = tgbotapi.InlineKeyboardButton{
-					Text:     btn.Text,
-					CopyText: &tgbotapi.CopyTextButton{Text: btn.CopyText},
-				}
+				tgButtons[i][j] = copyTextInlineButton(*btn)
 			default:
 				panic(fmt.Sprintf("Unknown button type at [%d][%d]: %T", i, j, btn))
 			}
@@ -549,6 +542,13 @@ func getInlineKeyboard(kb *botkb.MessageKeyboard) *tgbotapi.InlineKeyboardMarkup
 		}
 	}
 	return tgbotapi.NewInlineKeyboardMarkup(tgButtons...)
+}
+
+func copyTextInlineButton(button botkb.CopyTextButton) tgbotapi.InlineKeyboardButton {
+	return tgbotapi.InlineKeyboardButton{
+		Text:     button.Text,
+		CopyText: &tgbotapi.CopyTextButton{Text: button.CopyText},
+	}
 }
 
 func chosenChatInlineButton(button botkb.SwitchInlineQueryChosenChatButton) tgbotapi.InlineKeyboardButton {

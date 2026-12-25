@@ -16,25 +16,25 @@ type tgWebhookContactMessage struct {
 }
 
 func (m tgWebhookContactMessage) GetVCard() string {
-	return m.update.Message.Contact.VCard
+	return m.message.Contact.VCard
 }
 
 func newTgWebhookContact(input tgInput) tgWebhookContactMessage {
-	return tgWebhookContactMessage{tgInputMessage: newTelegramWebhookMessage(input, input.update.Message)}
+	return tgWebhookContactMessage{tgInputMessage: newTelegramWebhookMessage(input, input.chatMessage())}
 }
 
 func (m tgWebhookContactMessage) GetFirstName() string {
-	return m.update.Message.Contact.FirstName
+	return m.message.Contact.FirstName
 }
 
 func (m tgWebhookContactMessage) GetLastName() string {
-	return m.update.Message.Contact.LastName
+	return m.message.Contact.LastName
 }
 
 func (m tgWebhookContactMessage) GetPhoneNumber() string {
-	return m.update.Message.Contact.PhoneNumber
+	return m.message.Contact.PhoneNumber
 }
 
 func (m tgWebhookContactMessage) GetBotUserID() string {
-	return strconv.FormatInt(m.update.Message.Contact.UserID, 10)
+	return strconv.FormatInt(m.message.Contact.UserID, 10)
 }

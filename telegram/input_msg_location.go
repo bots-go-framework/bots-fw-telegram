@@ -20,11 +20,11 @@ func (v locationInputMessage) Text() string {
 }
 
 func (v locationInputMessage) GetLatitude() float64 {
-	return v.update.Message.Location.Latitude
+	return v.message.Location.Latitude
 }
 
 func (v locationInputMessage) GetLongitude() float64 {
-	return v.update.Message.Location.Longitude
+	return v.message.Location.Longitude
 }
 
 func newLocationMessage(input tgInput, tgMessage *tgbotapi.Message) locationInputMessage {

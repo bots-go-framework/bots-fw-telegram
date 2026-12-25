@@ -52,6 +52,8 @@ func (twhc *tgWebhookContext) CreateOrUpdateTgChatInstance() (err error) {
 	}
 	if chatInstanceID := tgUpdate.CallbackQuery.ChatInstance; chatInstanceID == "" {
 		logus.Debugf(ctx, "CreateOrUpdateTgChatInstance() => no chatInstanceID")
+	} else if tgUpdate.CallbackQuery.Message == nil {
+		logus.Debugf(ctx, "CreateOrUpdateTgChatInstance() => callback on an inline message: chat is unknown")
 	} else {
 		chatID := tgUpdate.CallbackQuery.Message.Chat.ID
 		logus.Debugf(ctx, "CreateOrUpdateTgChatInstance() => callback has chat and chat-instance identifiers")
@@ -242,8 +244,7 @@ func (twhc *tgWebhookContext) Init(http.ResponseWriter, *http.Request) error {
 }
 
 func (twhc *tgWebhookContext) BotAPI() *tgbotapi.BotAPI {
-	botContext := twhc.BotContext()
-	return tgbotapi.NewBotAPIWithClient(botContext.BotSettings.Token, botContext.BotHost.GetHTTPClient(twhc.Context()))
+	return GetTelegramBotAPIClient(twhc.Context(), twhc.BotContext())
 }
 
 func (twhc *tgWebhookContext) IsNewerThen( /*chatEntity*/ data botsfwmodels.BotChatData) bool {
