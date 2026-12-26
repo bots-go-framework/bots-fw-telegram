@@ -36,8 +36,14 @@ func TestNewTelegramWebhookContext_RequiresChatInstances(t *testing.T) {
 }
 
 func TestWebhookContext_IsInGroup(t *testing.T) {
-	group := textUpdate()
-	group.Message.Chat.Type = "group"
+	inChat := func(chatType string) *tgbotapi.Update {
+		update := textUpdate()
+		update.Message.Chat.Type = chatType
+		return update
+	}
+	buttonInSupergroup := &tgbotapi.Update{CallbackQuery: &tgbotapi.CallbackQuery{
+		ID: "1", From: inChat("supergroup").Message.From, Message: inChat("supergroup").Message, ChatInstance: "not stored yet",
+	}}
 	for _, tt := range []struct {
 		name   string
 		update *tgbotapi.Update
@@ -45,7 +51,10 @@ func TestWebhookContext_IsInGroup(t *testing.T) {
 		want   bool
 	}{
 		{"private chat", textUpdate(), groupInstance(), false},
-		{"group chat", group, groupInstance(), true},
+		{"group chat", inChat("group"), groupInstance(), true},
+		{"supergroup", inChat("supergroup"), &memoryChatInstances{}, true},
+		{"button in a supergroup", buttonInSupergroup, &memoryChatInstances{}, true},
+		{"channel", inChat("channel"), &memoryChatInstances{}, false},
 		{"inline callback in a known group", inlineCallbackUpdate(), groupInstance(), true},
 		{"inline callback in an unknown chat", inlineCallbackUpdate(), &memoryChatInstances{}, false},
 	} {

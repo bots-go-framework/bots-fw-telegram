@@ -143,7 +143,9 @@ func newTelegramWebhookContext(
 	chat := twhc.tgInput.TgUpdate().Chat()
 
 	getIsInGroup := func() (isInGroup bool, err error) { // Checks if current chat is a group chat
-		if chat != nil && chat.IsGroup() {
+		// Telegram turns a group into a "supergroup" when it grows, gets a public
+		// link or a visible history. For a bot both are chats of several people.
+		if chat != nil && (chat.IsGroup() || chat.IsSuperGroup()) {
 			return true, nil
 		}
 
