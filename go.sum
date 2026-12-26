@@ -1,9 +1,9 @@
 github.com/alexsergivan/transliterator v1.0.1 h1:vON2ilWCHjq+S5Y4obhLGhHK4Y1VIhsHEtQlij5d9pI=
 github.com/alexsergivan/transliterator v1.0.1/go.mod h1:0IrumukulURJ4PD0z6UcdJKP2job1DYDhnHAP5y+5pE=
-github.com/bots-go-framework/bots-api-telegram v0.15.33 h1:VaoIl6qbFaPpPCz0V/LUSv4NOEo68VEKWexfgBx2Tyw=
-github.com/bots-go-framework/bots-api-telegram v0.15.33/go.mod h1:Nvhu0gBYrEK+PXsWG5pAHKX32vsbI4AZbxWZkvJnCRs=
-github.com/bots-go-framework/bots-fw v0.77.10 h1:+t4NIz688zMHh5fI1rLIsi4O8hawik/DzLvCdGOClOs=
-github.com/bots-go-framework/bots-fw v0.77.10/go.mod h1:E+9cfGWfvPqXCsSpmTYzSboMWWkp4kNC/bwAXx4X+uc=
+github.com/bots-go-framework/bots-api-telegram v0.15.34 h1:gGnN57jtMGBpB3v7XnfjNf3w7Mh8dEIyFsgLipKZuH0=
+github.com/bots-go-framework/bots-api-telegram v0.15.34/go.mod h1:Nvhu0gBYrEK+PXsWG5pAHKX32vsbI4AZbxWZkvJnCRs=
+github.com/bots-go-framework/bots-fw v0.77.11 h1:MljRXgtjxYWjB0geEAHEvcp/ncz8wmxdeoloDfMfFA4=
+github.com/bots-go-framework/bots-fw v0.77.11/go.mod h1:EMu2HAFmGQo8ReT+M7tMUT5u7GdZ9+LnbcLCBvpY4Sg=
 github.com/bots-go-framework/bots-fw-store v0.14.2 h1:j/tiJ15/ZaKg5vjcvU4nNotzWMzZPiPdiw33ESTzS+c=
 github.com/bots-go-framework/bots-fw-store v0.14.2/go.mod h1:UcXrzir1gspGM7NAOThs0lP/QHPX/pWe81HK5wy7Ndo=
 github.com/bots-go-framework/bots-fw-telegram-models v0.3.104 h1:QQyEmRYQR0xTwBH6qGpbCQ8ZNhLblfdsrZbV3Xq6b0s=
@@ -16,8 +16,8 @@ github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+
 github.com/stretchr/testify v1.5.1/go.mod h1:5W2xD1RspED5o8YsWQXVCued0rvSQ+mT+I5cxcmMvtA=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/strongo/analytics v0.2.13 h1:PX6hryuEebeiDjbJcTVUZkgKilaRCjcK7e2qYfkICoE=
-github.com/strongo/analytics v0.2.13/go.mod h1:W4aWOQ2crlGOLsRncKxpoflfbNqkoXA8BR1XHdSI7/8=
+github.com/strongo/analytics v0.2.17 h1:g1vT9SAYCIyAzyRNjj99IdUwOeYJHyc7+89cVp5mdY8=
+github.com/strongo/analytics v0.2.17/go.mod h1:XTFm+LSQJSa8Lf/jSR5PxLCD0uDyhTSvHG/mVrZ9WTw=
 github.com/strongo/i18n v0.8.29 h1:qajH0R2FXGt0zCC3Wtcewk6xkg8hnO6pjaB8bPbZqfY=
 github.com/strongo/i18n v0.8.29/go.mod h1:DK6CkLQr8KkKocQOUAx2A43GqBOWfJhE7SlcU1HTuuY=
 github.com/strongo/logus v0.4.11 h1:YNa7w7gEuk+MFu3315iQxapaw2iRsSlANnRNoHyPPls=
